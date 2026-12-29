@@ -15,6 +15,7 @@ Hardened by [Chainguard](https://www.chainguard.dev) from the upstream action at
 | v3.3.0 | [`v3.3.0`](https://github.com/chainguard-actions/Justintime50-homebrew-releaser/tree/v3.3.0) | [`a62d7a3`](https://github.com/Justintime50/homebrew-releaser/commit/a62d7a359683bfc047cdb2431f53ee58241464d1) | [`HARDENING.md`](https://github.com/chainguard-actions/Justintime50-homebrew-releaser/blob/v3.3.0/HARDENING.md) |
 | v4.0.0 | [`v4.0.0`](https://github.com/chainguard-actions/Justintime50-homebrew-releaser/tree/v4.0.0) | [`454cc0d`](https://github.com/Justintime50/homebrew-releaser/commit/454cc0d45a99949c9ea0bd9f03e6309df1617628) | [`HARDENING.md`](https://github.com/chainguard-actions/Justintime50-homebrew-releaser/blob/v4.0.0/HARDENING.md) |
 | v4.0.1 | [`v4.0.1`](https://github.com/chainguard-actions/Justintime50-homebrew-releaser/tree/v4.0.1) | [`2f95ad5`](https://github.com/Justintime50/homebrew-releaser/commit/2f95ad5ad361efc83b20a34237d1b50fe4630e69) | [`HARDENING.md`](https://github.com/chainguard-actions/Justintime50-homebrew-releaser/blob/v4.0.1/HARDENING.md) |
+| v4.0.2 | [`v4.0.2`](https://github.com/chainguard-actions/Justintime50-homebrew-releaser/tree/v4.0.2) | [`49febc4`](https://github.com/Justintime50/homebrew-releaser/commit/49febc423c217859e20cd5468549983e36aede1a) | [`HARDENING.md`](https://github.com/chainguard-actions/Justintime50-homebrew-releaser/blob/v4.0.2/HARDENING.md) |
 
 ## Privacy
 

@@ -1,6 +1,11 @@
 {
   "owner": "Justintime50",
   "repo": "homebrew-releaser",
-  "version": "",
-  "url": "https://github.com/Justintime50/homebrew-releaser"
+  "version": "v4.0.3",
+  "commit_sha": "04d6a92a96ec7c1202a6c372bc12e7b03ee4dfcc",
+  "url": "https://github.com/Justintime50/homebrew-releaser",
+  "policy_sha": "374911c4be584df24e6da57af2d990570ef0f859",
+  "test_policy_sha": "843adf9e4b8f85d0c08b27b9d0b09dd094b54702",
+  "test_agent_version": "2",
+  "harden_agent_version": "2"
 }

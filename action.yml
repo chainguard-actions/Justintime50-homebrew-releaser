@@ -1,0 +1,144 @@
+name: 'Homebrew Releaser'
+description: 'Release scripts, binaries, and executables directly to Homebrew via GitHub Actions.'
+branding:
+  icon: 'package'
+  color: 'orange'
+inputs:
+  homebrew_owner:
+    description: 'The name of the homebrew tap owner to publish your formula to as it appears on GitHub.'
+    required: true
+    default: ''
+  homebrew_tap:
+    description: 'The name of the homebrew tap to publish your formula to as it appears on GitHub.'
+    required: true
+    default: ''
+  formula_folder:
+    description: 'The name of the folder in your homebrew tap where formula will be committed to.'
+    required: false
+    default: Formula
+  branch:
+    description: The branch to push your formula file to (if not present, the branch used will be your repo default branch).
+    required: false
+  github_token:
+    description: 'The GitHub Token (saved as a repo secret) that has `repo` permissions for the homebrew tap you want to release to.'
+    required: true
+  commit_owner:
+    description: 'Git author info used to commit to the homebrew tap.'
+    required: false
+    default: homebrew-releaser
+  commit_email:
+    description: 'Git author info used to commit to the homebrew tap.'
+    required: false
+    default: homebrew-releaser@example.com
+  depends_on:
+    description: 'Custom dependencies in case other formulas are needed to build the current one (can be multiline).'
+    required: false
+  install:
+    description: 'Custom install command for your formula.'
+    required: true
+  test:
+    description: 'Custom test command for your formula so you can run `brew test`.'
+    required: false
+  download_strategy:
+    description: 'The Homebrew download strategy to use for formulas.'
+    required: false
+  custom_require:
+    description: 'Allows you to add a custom require_relative at the top of the formula template.'
+    required: false
+  formula_includes:
+    description: 'Allows you to add custom includes inside the formula class, before dependencies and install blocks.'
+    required: false
+  update_python_resources:
+    description: "Run 'brew update-python-resources' on the formula to add Python resources."
+    required: false
+    default: 'false'
+  version:
+    description: 'Override the automatically detected version of a formula with an explicit value.'
+    required: false
+  target_darwin_amd64:
+    description: 'Add a custom URL/checksum target for AMD64 Darwin builds.'
+    required: false
+  target_darwin_arm64:
+    description: 'Add a custom URL/checksum target for ARM64 Darwin builds.'
+    required: false
+  target_linux_amd64:
+    description: 'Add a custom URL/checksum target for AMD64 Linux builds.'
+    required: false
+  target_linux_arm64:
+    description: 'Add a custom URL/checksum target for ARM64 Linux builds.'
+    required: false
+  custom_tarball:
+    description: 'Use a custom tarball on your release instead of the auto generated or templated arch URLs listed above.'
+    required: false
+  update_readme_table:
+    description: "Update your homebrew tap's README with a table of all projects in the tap."
+    required: false
+    default: 'false'
+  skip_commit:
+    description: 'Skips committing the generated formula to a homebrew tap (useful for local testing).'
+    required: false
+    default: 'false'
+  skip_checksum:
+    description: 'Skips uploading the checksum file for release assets to the release.'
+    required: false
+    default: 'false'
+  debug:
+    description: 'Logs debugging info to console.'
+    required: false
+    default: 'false'
+  ignore_warnings:
+    description: 'Ignores non-critical warnings by not raising them at the end and failing the action.'
+    required: false
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Set up uv
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+    - name: Run Homebrew Releaser
+      shell: bash
+      env:
+        HOMEBREW_NO_AUTO_UPDATE: '1'
+        HOMEBREW_NO_INSTALL_CLEANUP: '1'
+        HOMEBREW_NO_ENV_HINTS: '1'
+        HOMEBREW_NO_ANALYTICS: '1'
+        HOMEBREW_NO_REQUIRE_TAP_TRUST: '1'
+        INPUT_HOMEBREW_OWNER: ${{ inputs.homebrew_owner }}
+        INPUT_HOMEBREW_TAP: ${{ inputs.homebrew_tap }}
+        INPUT_FORMULA_FOLDER: ${{ inputs.formula_folder }}
+        INPUT_BRANCH: ${{ inputs.branch }}
+        INPUT_GITHUB_TOKEN: ${{ inputs.github_token }}
+        INPUT_COMMIT_OWNER: ${{ inputs.commit_owner }}
+        INPUT_COMMIT_EMAIL: ${{ inputs.commit_email }}
+        INPUT_DEPENDS_ON: ${{ inputs.depends_on }}
+        INPUT_INSTALL: ${{ inputs.install }}
+        INPUT_TEST: ${{ inputs.test }}
+        INPUT_DOWNLOAD_STRATEGY: ${{ inputs.download_strategy }}
+        INPUT_CUSTOM_REQUIRE: ${{ inputs.custom_require }}
+        INPUT_FORMULA_INCLUDES: ${{ inputs.formula_includes }}
+        INPUT_UPDATE_PYTHON_RESOURCES: ${{ inputs.update_python_resources }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_TARGET_DARWIN_AMD64: ${{ inputs.target_darwin_amd64 }}
+        INPUT_TARGET_DARWIN_ARM64: ${{ inputs.target_darwin_arm64 }}
+        INPUT_TARGET_LINUX_AMD64: ${{ inputs.target_linux_amd64 }}
+        INPUT_TARGET_LINUX_ARM64: ${{ inputs.target_linux_arm64 }}
+        INPUT_CUSTOM_TARBALL: ${{ inputs.custom_tarball }}
+        INPUT_UPDATE_README_TABLE: ${{ inputs.update_readme_table }}
+        INPUT_SKIP_COMMIT: ${{ inputs.skip_commit }}
+        INPUT_SKIP_CHECKSUM: ${{ inputs.skip_checksum }}
+        INPUT_DEBUG: ${{ inputs.debug }}
+        INPUT_IGNORE_WARNINGS: ${{ inputs.ignore_warnings }}
+      run: |
+        if ! command -v brew >/dev/null 2>&1; then
+          for brew_bin in /home/linuxbrew/.linuxbrew/bin/brew /opt/homebrew/bin/brew /usr/local/bin/brew; do
+            if [ -x "$brew_bin" ]; then
+              eval "$("$brew_bin" shellenv)"
+              break
+            fi
+          done
+        fi
+        command -v brew >/dev/null 2>&1 || { echo "Homebrew (brew) not found on runner." >&2; exit 1; }
+        work_dir=$(mktemp -d)
+        trap 'rm -rf "$work_dir"' EXIT
+        cd "$work_dir"
+        uv run --project "$GITHUB_ACTION_PATH" homebrew-releaser
